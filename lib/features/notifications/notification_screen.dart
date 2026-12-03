@@ -97,10 +97,45 @@ class NotificationScreen extends StatelessWidget {
                   itemCount: notifications.length,
                   itemBuilder: (context, index) {
                     final notif = notifications[index];
-                    final isLike = notif.type == 'like';
                     final timeStr = DateFormat('dd/MM HH:mm').format(notif.createdAt);
                     final isDark = Theme.of(context).brightness == Brightness.dark;
                     final primaryColor = Theme.of(context).colorScheme.primary;
+
+                    IconData iconData;
+                    Color iconBg;
+                    String actionText;
+
+                    switch (notif.type) {
+                      case 'like':
+                        iconData = Icons.favorite;
+                        iconBg = Colors.redAccent;
+                        actionText = 'đã thích bài viết của bạn.';
+                        break;
+                      case 'comment':
+                        iconData = Icons.comment_rounded;
+                        iconBg = Colors.blueAccent;
+                        actionText = 'đã bình luận: "${notif.text}"';
+                        break;
+                      case 'friend_request':
+                        iconData = Icons.person_add_rounded;
+                        iconBg = const Color(0xFF6366F1);
+                        actionText = 'đã gửi lời mời kết bạn.';
+                        break;
+                      case 'message':
+                        iconData = Icons.chat_bubble_rounded;
+                        iconBg = Colors.teal;
+                        actionText = 'đã gửi tin nhắn: "${notif.text}"';
+                        break;
+                      case 'call':
+                        iconData = Icons.phone_in_talk_rounded;
+                        iconBg = Colors.amber.shade700;
+                        actionText = 'đã gọi cho bạn.';
+                        break;
+                      default:
+                        iconData = Icons.notifications_rounded;
+                        iconBg = primaryColor;
+                        actionText = notif.text;
+                    }
 
                     final cardBg = notif.isRead
                         ? (isDark ? const Color(0xFF1E293B) : Colors.white)
@@ -146,12 +181,12 @@ class NotificationScreen extends StatelessWidget {
                               child: Container(
                                 padding: const EdgeInsets.all(3),
                                 decoration: BoxDecoration(
-                                  color: isLike ? Colors.redAccent : Colors.blueAccent,
+                                  color: iconBg,
                                   shape: BoxShape.circle,
                                   border: Border.all(color: Colors.white, width: 1.5),
                                 ),
                                 child: Icon(
-                                  isLike ? Icons.favorite : Icons.comment_rounded,
+                                  iconData,
                                   size: 10,
                                   color: Colors.white,
                                 ),
@@ -172,9 +207,7 @@ class NotificationScreen extends StatelessWidget {
                                 style: const TextStyle(fontWeight: FontWeight.bold),
                               ),
                               TextSpan(
-                                text: isLike
-                                    ? 'đã thích bài viết của bạn.'
-                                    : 'đã bình luận: "${notif.text}"',
+                                text: actionText,
                               ),
                             ],
                           ),

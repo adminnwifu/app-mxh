@@ -5,7 +5,6 @@ import '../../main.dart';
 import '../../models/post_model.dart';
 import '../../models/user_model.dart';
 import '../../services/auth_service.dart';
-import '../../services/data_sync_service.dart';
 import '../../services/post_service.dart';
 import '../../services/user_friend_service.dart';
 import '../feed/feed_screen.dart';
@@ -936,6 +935,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ? Colors.white70
                           : Colors.grey.shade600,
                       fontSize: 13,
+                      height: 1.3,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -1089,25 +1089,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Builder(
       builder: (context) {
         final isDark = Theme.of(context).brightness == Brightness.dark;
-        return Column(
-          children: [
-            Text(
-              value,
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-                color: isDark ? Colors.white : Colors.black87,
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                  height: 1.25,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
               ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(
-                color: isDark ? Colors.white70 : Colors.black54,
-                fontSize: 12,
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: TextStyle(
+                  color: isDark ? Colors.white70 : Colors.black54,
+                  fontSize: 12,
+                  height: 1.25,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );

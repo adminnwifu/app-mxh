@@ -85,16 +85,26 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
         ),
       ),
       body: _isSearching
-          ? const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text('AI đang phân tích ngữ nghĩa & tìm kiếm...',
-                      style: TextStyle(color: Colors.black54, fontSize: 13)),
-                ],
-              ),
+          ? Builder(
+              builder: (context) {
+                final isDark = Theme.of(context).brightness == Brightness.dark;
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const CircularProgressIndicator(),
+                      const SizedBox(height: 16),
+                      Text(
+                        'AI đang phân tích ngữ nghĩa & tìm kiếm...',
+                        style: TextStyle(
+                          color: isDark ? Colors.white70 : Colors.black54,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             )
           : _searchResult == null
               ? _buildSuggestedPrompts(context)
@@ -104,6 +114,14 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
 
   /// Khung hiển thị gợi ý từ khóa thông minh
   Widget _buildSuggestedPrompts(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = Theme.of(context).colorScheme.primary;
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final mutedTextColor = isDark ? Colors.white70 : Colors.black54;
+
+    final chipBg = isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9);
+    final chipBorder = isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1);
+
     final prompts = [
       '🚀 Bài viết về Flutter & Công nghệ',
       '🔥 Bài viết nổi bật nhiều like',
@@ -118,24 +136,32 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: const [
-              Icon(Icons.auto_awesome_rounded, color: Color(0xFF6366F1), size: 20),
-              SizedBox(width: 8),
+            children: [
+              Icon(Icons.auto_awesome_rounded, color: primaryColor, size: 20),
+              const SizedBox(width: 8),
               Text(
                 'AI Search - Tìm kiếm thông minh',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                  color: textColor,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Nhập nội dung tìm kiếm tự nhiên, AI sẽ tự động phân tích và đưa ra kết quả chính xác nhất.',
-            style: TextStyle(color: Colors.black54, fontSize: 13),
+            style: TextStyle(color: mutedTextColor, fontSize: 13),
           ),
           const SizedBox(height: 20),
-          const Text(
+          Text(
             'Gợi ý tìm kiếm nhanh:',
-            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              color: textColor,
+            ),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -143,12 +169,19 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
             runSpacing: 10,
             children: prompts.map((prompt) {
               return ActionChip(
-                avatar: const Icon(Icons.search_rounded, size: 16),
-                label: Text(prompt, style: const TextStyle(fontSize: 13)),
-                backgroundColor: Colors.white,
+                avatar: Icon(Icons.search_rounded, size: 16, color: primaryColor),
+                label: Text(
+                  prompt,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: textColor,
+                  ),
+                ),
+                backgroundColor: chipBg,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
-                  side: BorderSide(color: Colors.grey.shade300),
+                  side: BorderSide(color: chipBorder, width: 1),
                 ),
                 onPressed: () {
                   final cleanPrompt = prompt.replaceAll(RegExp(r'^[^\s]+\s*'), '');
@@ -166,6 +199,8 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
   /// Khung hiển thị kết quả tìm kiếm phân loại
   Widget _buildSearchResults(BuildContext context, Color primaryColor) {
     final result = _searchResult!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sectionHeaderColor = isDark ? Colors.white70 : Colors.black54;
 
     return DefaultTabController(
       length: 3,
@@ -177,15 +212,20 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [
-                  const Color(0xFFEEF2FF),
-                  primaryColor.withValues(alpha: 0.08),
-                ],
+                colors: isDark
+                    ? [
+                        const Color(0xFF1E293B),
+                        primaryColor.withValues(alpha: 0.15),
+                      ]
+                    : [
+                        const Color(0xFFEEF2FF),
+                        primaryColor.withValues(alpha: 0.08),
+                      ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: primaryColor.withValues(alpha: 0.2)),
+              border: Border.all(color: primaryColor.withValues(alpha: 0.3)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -195,7 +235,11 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
                 Expanded(
                   child: Text(
                     result.aiSummary,
-                    style: const TextStyle(fontSize: 13, height: 1.35, color: Color(0xFF1E293B)),
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.35,
+                      color: isDark ? Colors.white : const Color(0xFF1E293B),
+                    ),
                   ),
                 ),
               ],
@@ -206,7 +250,7 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
           TabBar(
             indicatorColor: primaryColor,
             labelColor: primaryColor,
-            unselectedLabelColor: Colors.grey.shade600,
+            unselectedLabelColor: isDark ? Colors.white60 : Colors.grey.shade600,
             labelStyle: const TextStyle(fontWeight: FontWeight.bold),
             tabs: [
               Tab(text: 'Tất cả (${result.matchedPosts.length + result.matchedUsers.length})'),
@@ -224,22 +268,22 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   children: [
                     if (result.matchedUsers.isNotEmpty) ...[
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         child: Text(
                           'NGƯỜI DÙNG PHÙ HỢP',
-                          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black54),
+                          style: TextStyle(fontWeight: FontWeight.bold, color: sectionHeaderColor),
                         ),
                       ),
                       ...result.matchedUsers.take(3).map((u) => _buildUserCard(context, u)),
                       const Divider(height: 24),
                     ],
                     if (result.matchedPosts.isNotEmpty) ...[
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         child: Text(
                           'BÀI VIẾT NỔI BẬT',
-                          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black54),
+                          style: TextStyle(fontWeight: FontWeight.bold, color: sectionHeaderColor),
                         ),
                       ),
                       ...result.matchedPosts.map((p) => PostCardWidget(
@@ -247,12 +291,12 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
                             currentUser: widget.currentUser,
                           )),
                     ] else if (result.matchedUsers.isEmpty) ...[
-                      const Padding(
-                        padding: EdgeInsets.all(32.0),
+                      Padding(
+                        padding: const EdgeInsets.all(32.0),
                         child: Center(
                           child: Text(
                             'Không tìm thấy nội dung phù hợp với từ khóa.',
-                            style: TextStyle(color: Colors.black54),
+                            style: TextStyle(color: sectionHeaderColor),
                           ),
                         ),
                       ),
@@ -262,7 +306,12 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
 
                 // TAB 2: POSTS ONLY
                 result.matchedPosts.isEmpty
-                    ? const Center(child: Text('Không có bài viết phù hợp.'))
+                    ? Center(
+                        child: Text(
+                          'Không có bài viết phù hợp.',
+                          style: TextStyle(color: sectionHeaderColor),
+                        ),
+                      )
                     : ListView.builder(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         itemCount: result.matchedPosts.length,
@@ -276,7 +325,12 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
 
                 // TAB 3: USERS ONLY
                 result.matchedUsers.isEmpty
-                    ? const Center(child: Text('Không có người dùng phù hợp.'))
+                    ? Center(
+                        child: Text(
+                          'Không có người dùng phù hợp.',
+                          style: TextStyle(color: sectionHeaderColor),
+                        ),
+                      )
                     : ListView.builder(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         itemCount: result.matchedUsers.length,

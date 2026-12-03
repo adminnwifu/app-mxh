@@ -84,11 +84,12 @@ class NotificationService {
     );
   }
 
-  /// Tạo bản ghi thông báo trên Firestore và BẮN THÔNG BÁO ĐẨY TỨC THỜI VỀ ĐIỆN THOẠI
+  /// Tạo bản ghi thông báo trên Firestore cho người nhận
+  /// Người nhận sẽ tự động lắng nghe thời gian thực và phát thông báo đẩy lên thiết bị của họ.
   Future<void> sendNotification({
     required String recipientId,
     required UserModel sender,
-    required String type, // 'like', 'comment', 'friend_request', 'friend_accept'
+    required String type, // 'like', 'comment', 'friend_request', 'friend_accept', 'message', 'call'
     required String postId,
     required String text,
   }) async {
@@ -105,37 +106,8 @@ class NotificationService {
       createdAt: DateTime.now(),
     );
 
-    // 1. Lưu bản ghi vào Firestore
+    // Lưu bản ghi thông báo vào Firestore dành riêng cho người nhận (recipientId)
     await _firestore.collection('notifications').add(notification.toMap());
-
-    // 2. Phát thông báo đẩy tức thời lên thanh trạng thái điện thoại
-    String title = type == 'like'
-        ? '❤️ Lượt thích mới'
-        : type == 'comment'
-            ? '💬 Bình luận mới'
-            : type == 'friend_request'
-                ? '👥 Lời mời kết bạn'
-                : type == 'message'
-                    ? '💬 Tin nhắn mới từ ${sender.displayName}'
-                    : type == 'call'
-                        ? '📞 Cuộc gọi từ ${sender.displayName}'
-                        : '🔔 Thông báo mới';
-
-    String body = type == 'like'
-        ? '${sender.displayName} đã thích bài viết của bạn!'
-        : type == 'comment'
-            ? '${sender.displayName} đã bình luận: "$text"'
-            : type == 'friend_request'
-                ? '${sender.displayName} đã gửi lời mời kết bạn!'
-                : type == 'message' || type == 'call'
-                    ? text
-                    : text;
-
-    await showLocalNotification(
-      id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-      title: title,
-      body: body,
-    );
   }
 
   /// Lắng nghe Firestore theo thời gian thực để phát thông báo đẩy bất cứ khi nào có bản ghi mới

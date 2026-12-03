@@ -81,6 +81,15 @@ class _ContactsScreenState extends State<ContactsScreen> {
                   decoration: InputDecoration(
                     hintText: 'Tìm kiếm bạn bè trong danh bạ...',
                     prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: _searchController.text.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.cancel_rounded, size: 18),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() {});
+                            },
+                          )
+                        : null,
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     border: OutlineInputBorder(
