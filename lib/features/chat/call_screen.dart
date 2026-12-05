@@ -474,7 +474,7 @@ class _CallScreenState extends State<CallScreen> with SingleTickerProviderStateM
         statusColor = Colors.amberAccent;
         break;
       case CallState.ringing:
-        statusText = 'Đang đổ chuông... Chờ đối phương nhấc máy';
+        statusText = 'Đang đổ chuông...';
         statusColor = Colors.lightBlueAccent;
         break;
       case CallState.connected:
