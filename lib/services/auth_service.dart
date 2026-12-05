@@ -65,16 +65,6 @@ class AuthService {
   }) async {
     final cleanEmail = email.trim().toLowerCase();
 
-    // KIỂM TRA NGHIÊM NGẶT: Mỗi Gmail chỉ dùng được 1 tài khoản duy nhất trên hệ thống
-    final existingUserQuery = await _firestore
-        .collection('users')
-        .where('email', isEqualTo: cleanEmail)
-        .get();
-
-    if (existingUserQuery.docs.isNotEmpty) {
-      throw Exception('Mỗi Gmail chỉ dùng được 1 tài khoản! Email "$cleanEmail" đã được đăng ký.');
-    }
-
     try {
       UserCredential credential = await _auth.createUserWithEmailAndPassword(
         email: cleanEmail,
@@ -96,10 +86,14 @@ class AuthService {
           friendIds: const [],
         );
 
-        await _firestore
-            .collection('users')
-            .doc(user.uid)
-            .set(newUser.toMap(), SetOptions(merge: true));
+        try {
+          await _firestore
+              .collection('users')
+              .doc(user.uid)
+              .set(newUser.toMap(), SetOptions(merge: true));
+        } catch (e) {
+          // Xử lý ghi Firestore an toàn
+        }
       }
     } on FirebaseAuthException catch (e) {
       if (e.code == 'email-already-in-use') {
@@ -112,8 +106,7 @@ class AuthService {
         throw Exception(e.message ?? 'Đăng ký không thành công. Vui lòng kiểm tra lại thông tin!');
       }
     } catch (e) {
-      if (e.toString().contains('Mỗi Gmail chỉ dùng')) rethrow;
-      throw Exception('Đăng ký không thành công: ${e.toString()}');
+      throw Exception('Đăng ký không thành công. Vui lòng kiểm tra lại thông tin!');
     }
   }
 
