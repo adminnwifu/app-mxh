@@ -119,7 +119,8 @@ class _CallScreenState extends State<CallScreen> with SingleTickerProviderStateM
   bool _hasSavedMessage = false;
 
   Future<void> _saveCallSummaryToChat({required bool isRejected}) async {
-    if (_hasSavedMessage) return;
+    // CHỈ CHO PHÉP NGƯỜI GỌI (CALLER) LƯU TIN NHẮN TÓM TẮT CUỘC GỌI VÀO PHÒNG CHAT ĐỂ TRÁNH TRÙNG LẶP
+    if (_hasSavedMessage || widget.isIncomingCall) return;
     _hasSavedMessage = true;
 
     final callerId = widget.caller.uid;
